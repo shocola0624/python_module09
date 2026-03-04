@@ -84,7 +84,7 @@ def main() -> None:
         invalid_station.show_info()
     except ValidationError as e:
         print("Expected validation error:")
-        print(next(err["msg"] for err in e.errors()))
+        print(e.errors()[0].get("msg"))
 
 
 if __name__ == "__main__":
