@@ -47,7 +47,7 @@ class SpaceStation(BaseModel):
         print(f"Name: {self.name}")
         print(f"Crew: {self.crew_size} people")
         print(f"Power: {self.power_level}%")
-        print(f"Oxygen: {self.oxygen_level}")
+        print(f"Oxygen: {self.oxygen_level}%")
         if self.is_operational:
             print("Status: Operational")
         else:
