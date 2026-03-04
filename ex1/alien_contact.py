@@ -15,10 +15,10 @@ except ImportError as e:
 
 
 class ContactType(Enum):
-    radio="radio"
-    visual="visual"
-    physical="physical"
-    telepathic="telepathic"
+    radio = "radio"
+    visual = "visual"
+    physical = "physical"
+    telepathic = "telepathic"
 
 
 class AlienContact(BaseModel):
@@ -52,19 +52,27 @@ class AlienContact(BaseModel):
 
     @model_validator(mode="after")
     def validate(self) -> 'AlienContact':
+        # Contact ID must start with "AC" (Alien Contact)
         if not self.contact_id.startswith("AC"):
             raise ValueError("Contact ID must start with 'AC'")
         CT = ContactType
+
+        # Physical contact reports must be verified
         if self.contact_type == CT.physical and not self.is_verified:
             raise ValueError("Physical contact reports must be verified")
+
+        # Telepathic contact requires at least 3 witnesses
         if self.contact_type == CT.telepathic and self.witness_count < 3:
             raise ValueError(
                 "Telepathic contact requires at least 3 witnesses"
             )
+
+        # Strong signals (> 7.0) should include received messages
         if self.signal_strength > 7 and not self.message_received:
             raise ValueError(
                 "Strong signals (> 7.0) should include received messages"
             )
+
         return self
 
     def show_info(self) -> None:
@@ -111,7 +119,7 @@ def main() -> None:
         invalid_contact.show_info()
     except ValidationError as e:
         print("Expected validation error:")
-        print(next(err["msg"] for err in e.errors()))
+        print(e.errors()[0].get("msg"))
 
 
 if __name__ == "__main__":
