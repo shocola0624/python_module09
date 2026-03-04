@@ -15,11 +15,11 @@ except ImportError as e:
 
 
 class Rank(Enum):
-    cadet="cadet"
-    officer="officer"
-    lieutenant="lieutenant"
-    captain="captain"
-    commander="commander"
+    cadet = "cadet"
+    officer = "officer"
+    lieutenant = "lieutenant"
+    captain = "captain"
+    commander = "commander"
 
 
 class CrewMember(BaseModel):
@@ -45,6 +45,7 @@ class CrewMember(BaseModel):
         le=50
     )
     is_active: bool = True
+
 
 class SpaceMission(BaseModel):
     mission_id: str = Field(
@@ -76,16 +77,32 @@ class SpaceMission(BaseModel):
 
     @model_validator(mode="after")
     def validate(self) -> 'SpaceMission':
+        # Mission ID must start with "M"
         if not self.mission_id.startswith("M"):
             raise ValueError("Mission ID must start with 'M'")
-        if not [c for c in self.crew 
-                if c.rank == Rank.commander or c.rank == Rank.captain]:
+
+        # Must have at least one Commander or Captain
+        if not [
+            c for c in self.crew
+            if c.rank == Rank.commander or c.rank == Rank.captain
+        ]:
             raise ValueError("Must have at least one Commander or Captain")
-        if (self.duration_days > 365
-            and len([c for c in self.crew if c.years_experience >= 5]) * 2 < len(self.crew)):
-            raise ValueError("Long missions (> 365 days) need 50% experienced crew (5+ years)")
+
+        # Long missions (> 365 days) need 50% experienced crew (5+ years)
+        if (
+            self.duration_days > 365
+            and len([c for c in self.crew if c.years_experience >= 5]) * 2 <
+            len(self.crew)
+        ):
+            raise ValueError(
+                "Long missions (> 365 days) need"
+                "50% experienced crew (5+ years)"
+            )
+
+        # All crew members must be active
         if [c for c in self.crew if c.is_active is False]:
             raise ValueError("All crew members must be active")
+
         return self
 
     def show_info(self) -> None:
@@ -99,7 +116,7 @@ class SpaceMission(BaseModel):
         if self.crew:
             print("Crew members:")
             for c in self.crew:
-                print(f"- {c.name} ({c.rank}) - {c.specialization}")
+                print(f"- {c.name} ({c.rank.value}) - {c.specialization}")
 
 
 def main() -> None:
@@ -161,7 +178,7 @@ def main() -> None:
         invalid_mission.show_info()
     except ValidationError as e:
         print("Expected validation error:")
-        print(next(err["msg"] for err in e.errors()))
+        print(e.errors()[0].get("msg"))
 
 
 if __name__ == "__main__":
